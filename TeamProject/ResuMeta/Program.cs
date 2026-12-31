@@ -162,6 +162,14 @@ if (!string.IsNullOrEmpty(pathBase))
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
+    // Explicit one-shot setup for empty demo databases. Never drop existing data.
+    if (Environment.GetEnvironmentVariable("INITIALIZE_DEMO_DB") == "yes")
+    {
+        await services.GetRequiredService<ApplicationDbContext>().Database.EnsureCreatedAsync();
+        await services.GetRequiredService<ResuMetaDbContext>().Database.EnsureCreatedAsync();
+        return;
+    }
+
     try 
     {
         var config = services.GetRequiredService<IConfiguration>();
