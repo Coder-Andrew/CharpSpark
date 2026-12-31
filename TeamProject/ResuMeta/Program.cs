@@ -170,6 +170,19 @@ using (var scope = app.Services.CreateScope())
         return;
     }
 
+    // Docker restarts independent Compose projects concurrently on a host reboot.
+    // Wait for both databases, not just an open TCP port, before seeding.
+    if (Environment.GetEnvironmentVariable("WAIT_FOR_SQL") == "yes")
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+        var authDb = services.GetRequiredService<ApplicationDbContext>().Database;
+        var appDb = services.GetRequiredService<ResuMetaDbContext>().Database;
+        while (!await authDb.CanConnectAsync(timeout.Token) || !await appDb.CanConnectAsync(timeout.Token))
+        {
+            await Task.Delay(TimeSpan.FromSeconds(3), timeout.Token);
+        }
+    }
+
     try 
     {
         var config = services.GetRequiredService<IConfiguration>();

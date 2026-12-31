@@ -17,6 +17,7 @@ services:
       - ChatGPTAPIKey=${CHATGPT_API_KEY?Set CHATGPT_API_KEY in .env}
       - Authentication__Google__ClientId=${GOOGLE_CLIENT_ID?Set GOOGLE_CLIENT_ID in .env}
       - Authentication__Google__ClientSecret=${GOOGLE_CLIENT_SECRET?Set GOOGLE_CLIENT_SECRET in .env}
+      - WAIT_FOR_SQL=yes
       - ConnectionStrings__AuthConnection=Server=my-database;Database=ResuMetaAuth;User=sa;Password=${MSSQL_SA_PASSWORD?Set MSSQL_SA_PASSWORD in .env};MultipleActiveResultSets=true;TrustServerCertificate=True
       - ConnectionStrings__ResuMetaConnection=Server=my-database;Database=ResuMeta;User=sa;Password=${MSSQL_SA_PASSWORD?Set MSSQL_SA_PASSWORD in .env};MultipleActiveResultSets=true;TrustServerCertificate=True
       - PathBase=${PATHBASE?Set PATHBASE in .env}
