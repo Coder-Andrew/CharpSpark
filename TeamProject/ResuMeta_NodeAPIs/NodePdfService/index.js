@@ -1,7 +1,8 @@
 const multer = require('multer');
 const PDFParser = require('pdf2json');
 const { extractTextByLines } = require('./extractText.js');
-const puppeteer = require('puppeteer');
+
+const { execFile } = require('node:child_process');
 const express = require('express');
 
 const app = express();
@@ -9,7 +10,7 @@ const PORT = process.env.PORT || 8081;
 
 // Set up temp multipart form storage for file uploads
 const storage = multer.memoryStorage();
-const upload = multer({ storage: storage });
+const upload = multer({ storage, limits: { fileSize: 5242880, files: 1 } });
 
 app.use(express.json());
 
@@ -17,17 +18,13 @@ app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
 });
 
-app.post('/pdfgenerator', async (req, res) => {
-    var httpContent = req.body;
-    var jsonContent = httpContent.html;
-    var html = JSON.parse(jsonContent);
-    const delta = decodeURIComponent(html.htmlContent);
-    const pdf = await genPDFWithPuppeteer(delta);
-    if (pdf) {
-        res.json({pdf: pdf});
-    }
-    else {
-        res.status(500).send('Error generating PDF');
+app.post('/pdfgenerator', async (req, res, next) => {
+    try {
+        const html = JSON.parse(req.body.html);
+        const pdf = await renderPdf(decodeURIComponent(html.htmlContent));
+        res.json({ pdf });
+    } catch (error) {
+        next(error);
     }
 });
 
@@ -38,7 +35,7 @@ app.post('/importPdf', upload.single('pdfFile'), async (req, res) => {
     }
   
     const pdfParser = new PDFParser();
-    pdfParser.on("pdfParser_dataError", errData => console.error(errData.parserError));
+    pdfParser.on("pdfParser_dataError", () => res.status(400).send('Invalid PDF'));
     pdfParser.on("pdfParser_dataReady", pdfData => {
       const parsedData = extractTextByLines(pdfData);
   
@@ -53,13 +50,15 @@ app.post('/importPdf', upload.single('pdfFile'), async (req, res) => {
     pdfParser.parseBuffer(req.file.buffer);
   });
 
-async function genPDFWithPuppeteer(delta) {
-    const browser = await puppeteer.launch();
-    const page = await browser.newPage();
-    await page.setContent(delta);
-    await page.addStyleTag({content: 'body { font-family: Arial, sans-serif; font-size: 10px; }'});
-    const pdf = await page.pdf({format: 'A4'});
-    const base64Pdf = Buffer.from(pdf).toString('base64');
-    await browser.close();
-    return base64Pdf;
+function renderPdf(html) {
+    return new Promise((resolve, reject) => {
+        const child = execFile('python3', ['render.py'], {
+            timeout: 15000, maxBuffer: 8 * 1024 * 1024, encoding: 'buffer'
+        }, (error, pdf) => {
+            if (error) return reject(new Error('PDF rendering failed'));
+            resolve(pdf.toString('base64'));
+        });
+        child.stdin.on('error', reject);
+        child.stdin.end(html);
+    });
 }

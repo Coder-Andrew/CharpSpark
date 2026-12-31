@@ -32,17 +32,17 @@ INSERT INTO [EmploymentHistory] ([Id], [UserInfoId], [ResumeId], [Company], [Des
     (4, 2, 5, 'WOU', 'Description Here', 'monmouth, or','Worker', '2024-01-01', '2024-03-01');
 
 INSERT INTO [ReferenceContactInfo] ([Id], [EmploymentHistoryId], [FirstName], [LastName], [PhoneNumber]) VALUES
-    (1, 1, "John",  "Doe", "555-555-5555"),
-    (2, 2, "John",  "Doe", "555-555-5555"),
-    (3, 3, "John",  "Doe", "555-555-5555"),
-    (4, 4, "John",  "Doe", "555-555-5555");
+    (1, 1, 'John',  'Doe', '555-555-5555'),
+    (2, 2, 'John',  'Doe', '555-555-5555'),
+    (3, 3, 'John',  'Doe', '555-555-5555'),
+    (4, 4, 'John',  'Doe', '555-555-5555');
 
 INSERT INTO [Skills] ([Id], [SkillName]) VALUES
-    (1, "Python"),
-    (2, "Java"),
-    (3, "C#"),
-    (4, "C++"),
-    (5, "JavaScript");
+    (1, 'Python'),
+    (2, 'Java'),
+    (3, 'C#'),
+    (4, 'C++'),
+    (5, 'JavaScript');
 
 INSERT INTO [UserSkill] ([Id], [UserInfoId], [ResumeId], [SkillId]) VALUES
     (1, 1, 1, 1),
@@ -52,15 +52,15 @@ INSERT INTO [UserSkill] ([Id], [UserInfoId], [ResumeId], [SkillId]) VALUES
     (5, 2, 5, 1);
 
 INSERT INTO [Achievements] ([Id], [UserInfoId], [ResumeId], [Achievement], [Summary]) VALUES
-    (1, 1, 1, "Honor Roll", "4.0 GPA"),
-    (2, 1, 2, "Honor Roll", "4.0 GPA"),
-    (3, 2, 4, "Honor Roll", "4.0 GPA"),
-    (4, 2, 5, "Honor Roll", "4.0 GPA");
+    (1, 1, 1, 'Honor Roll', '4.0 GPA'),
+    (2, 1, 2, 'Honor Roll', '4.0 GPA'),
+    (3, 2, 4, 'Honor Roll', '4.0 GPA'),
+    (4, 2, 5, 'Honor Roll', '4.0 GPA');
 
 INSERT INTO [Projects] ([Id], [UserInfoId], [ResumeId], [Name], [Link], [Summary]) VALUES
-    (1, 1, 1, "resuMeta", "https://www.github.com/Coder-Andrew/CharpSpark", "Senior Sequence Project"),
-    (2, 1, 2, "DD&BB", "localhost:xxxx", "Testing"),
-    (3, 2, 4, "resuMeta", "https://www.github.com/Coder-Andrew/CharpSpark", "Senior Sequence Project"),
-    (4, 2, 5, "DD&BB", "localhost:xxxx", "Testing");
+    (1, 1, 1, 'resuMeta', 'https://www.github.com/Coder-Andrew/CharpSpark', 'Senior Sequence Project'),
+    (2, 1, 2, 'DD&BB', 'localhost:xxxx', 'Testing'),
+    (3, 2, 4, 'resuMeta', 'https://www.github.com/Coder-Andrew/CharpSpark', 'Senior Sequence Project'),
+    (4, 2, 5, 'DD&BB', 'localhost:xxxx', 'Testing');
 
 

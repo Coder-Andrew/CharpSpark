@@ -1,16 +1,10 @@
-FROM node:20-alpine AS deps
+FROM node:24-alpine
+RUN apk upgrade --no-cache && apk add --no-cache weasyprint font-liberation
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
-
-FROM node:20-alpine AS build
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+RUN npm ci --omit=dev --ignore-scripts
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 COPY . .
-
-
-FROM node:20-alpine AS runner
-WORKDIR /app
-COPY --from=build /app .
+USER node
 EXPOSE 8081
 CMD ["node", "index.js"]
