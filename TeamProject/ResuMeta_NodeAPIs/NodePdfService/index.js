@@ -19,19 +19,13 @@ app.listen(PORT, () => {
 });
 
 app.post('/pdfgenerator', async (req, res, next) => {
-  try {
-    var httpContent = req.body;
-    var jsonContent = httpContent.html;
-    var html = JSON.parse(jsonContent);
-    const delta = decodeURIComponent(html.htmlContent);
-    const pdf = await renderPdf(delta);
-    if (pdf) {
-        res.json({pdf: pdf});
+    try {
+        const html = JSON.parse(req.body.html);
+        const pdf = await renderPdf(decodeURIComponent(html.htmlContent));
+        res.json({ pdf });
+    } catch (error) {
+        next(error);
     }
-    else {
-        res.status(500).send('Error generating PDF');
-    }
-  } catch (error) { next(error); }
 });
 
 app.post('/importPdf', upload.single('pdfFile'), async (req, res) => {
