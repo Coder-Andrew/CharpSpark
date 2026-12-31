@@ -2,6 +2,7 @@ const multer = require('multer');
 const PDFParser = require('pdf2json');
 const { extractTextByLines } = require('./extractText.js');
 
+const { execFile } = require('node:child_process');
 const express = require('express');
 
 const app = express();
@@ -23,7 +24,7 @@ app.post('/pdfgenerator', async (req, res, next) => {
     var jsonContent = httpContent.html;
     var html = JSON.parse(jsonContent);
     const delta = decodeURIComponent(html.htmlContent);
-    const pdf = await genPDFWithPuppeteer(delta);
+    const pdf = await renderPdf(delta);
     if (pdf) {
         res.json({pdf: pdf});
     }
@@ -55,18 +56,15 @@ app.post('/importPdf', upload.single('pdfFile'), async (req, res) => {
     pdfParser.parseBuffer(req.file.buffer);
   });
 
-async function genPDFWithPuppeteer(delta) {
-    const { default: puppeteer } = await import('puppeteer-core');
-    const browser = await puppeteer.launch({ executablePath: '/usr/bin/chromium' });
-    try {
-    const page = await browser.newPage();
-    await page.setJavaScriptEnabled(false);
-    await page.setRequestInterception(true);
-    page.on('request', request => request.url().startsWith('data:') ? request.continue() : request.abort());
-    await page.setContent(delta);
-    await page.addStyleTag({content: 'body { font-family: Arial, sans-serif; font-size: 10px; }'});
-    const pdf = await page.pdf({format: 'A4'});
-    const base64Pdf = Buffer.from(pdf).toString('base64');
-    return base64Pdf;
-    } finally { await browser.close(); }
+function renderPdf(html) {
+    return new Promise((resolve, reject) => {
+        const child = execFile('python3', ['render.py'], {
+            timeout: 15000, maxBuffer: 8 * 1024 * 1024, encoding: 'buffer'
+        }, (error, pdf) => {
+            if (error) return reject(new Error('PDF rendering failed'));
+            resolve(pdf.toString('base64'));
+        });
+        child.stdin.on('error', reject);
+        child.stdin.end(html);
+    });
 }
