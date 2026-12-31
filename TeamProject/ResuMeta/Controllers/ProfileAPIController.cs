@@ -6,7 +6,6 @@ using ResuMeta.Services.Abstract;
 using System.Text.Json;
 using System;
 using System.Net;
-using NuGet.Protocol;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 using ResuMeta.ViewModels;

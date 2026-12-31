@@ -1,29 +1,29 @@
 services:
   ResuMeta:
+    restart: unless-stopped
     image: resumeta:latest
     build:
       context: ./ResuMeta
       dockerfile: Dockerfile
-    ports:
-      - 7206:7206
     environment:
-      - ASPNETCORE_URLS=http://+:${ASPNET_PORT}
-      - SeedUserPW=${SEED_USER_PASSWORD}
+      - ASPNETCORE_URLS=http://+:${ASPNET_PORT?Set ASPNET_PORT in .env}
+      - SeedUserPW=${SEED_USER_PASSWORD?Set SEED_USER_PASSWORD in .env}
       - ScraperUrl=http://ResuMeta_WebScraper:5722/
-      - NodeUrl=http://ResuMeta_WebScraper:8081/
-      - GoogleReCaptchaSiteKey=${GOOGLE_RECAPTCHA_SITE_KEY}
-      - GoogleRecaptchaSecretKey=${GOOGLE_RECAPTCHA_SITE_SECRET}
-      - SendGridApiKey=${SENDGRID_API_KEY}
-      - SendFromEmail=${SENDGRID_FROM_EMAIL}
-      - ChatGPTAPIKey=${CHATGPT_API_KEY}
-      - Authentication__Google__ClientId=${GOOGLE_CLIENT_ID}
-      - Authentication__Google__ClientSecret=${GOOGLE_CLIENT_SECRET}
-      - ConnectionStrings__AuthConnection=Server=my-database;Database=ResuMetaAuth;User=sa;Password=${MSSQL_SA_PASSWORD};MultipleActiveResultSets=true;TrustServerCertificate=True
-      - ConnectionStrings__ResuMetaConnection=Server=my-database;Database=ResuMeta;User=sa;Password=${MSSQL_SA_PASSWORD};MultipleActiveResultSets=true;TrustServerCertificate=True
-      - PathBase=${PATHBASE}
+      - NodeUrl=http://ResuMeta_PDF_Service:8081/
+      - GoogleReCaptchaSiteKey=${GOOGLE_RECAPTCHA_SITE_KEY?Set GOOGLE_RECAPTCHA_SITE_KEY in .env}
+      - GoogleRecaptchaSecretKey=${GOOGLE_RECAPTCHA_SITE_SECRET?Set GOOGLE_RECAPTCHA_SITE_SECRET in .env}
+      - SendGridApiKey=${SENDGRID_API_KEY?Set SENDGRID_API_KEY in .env}
+      - SendFromEmail=${SENDGRID_FROM_EMAIL?Set SENDGRID_FROM_EMAIL in .env}
+      - ChatGPTAPIKey=${CHATGPT_API_KEY?Set CHATGPT_API_KEY in .env}
+      - Authentication__Google__ClientId=${GOOGLE_CLIENT_ID?Set GOOGLE_CLIENT_ID in .env}
+      - Authentication__Google__ClientSecret=${GOOGLE_CLIENT_SECRET?Set GOOGLE_CLIENT_SECRET in .env}
+      - ConnectionStrings__AuthConnection=Server=my-database;Database=ResuMetaAuth;User=sa;Password=${MSSQL_SA_PASSWORD?Set MSSQL_SA_PASSWORD in .env};MultipleActiveResultSets=true;TrustServerCertificate=True
+      - ConnectionStrings__ResuMetaConnection=Server=my-database;Database=ResuMeta;User=sa;Password=${MSSQL_SA_PASSWORD?Set MSSQL_SA_PASSWORD in .env};MultipleActiveResultSets=true;TrustServerCertificate=True
+      - PathBase=${PATHBASE?Set PATHBASE in .env}
     networks:
       - app_network
   ResuMeta_PDF_Service:
+    restart: unless-stopped
     image: resumeta_pdf_service:latest
     build:
       context: ./ResuMeta_NodeAPIs/NodePdfService
@@ -35,8 +35,8 @@ services:
   #   image: mongo:6.0
   #   container_name: mongodb
   #   environment:
-  #     - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
-  #     - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASS}
+  #     - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER?Set MONGO_USER in .env}
+  #     - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASS?Set MONGO_PASS in .env}
   #   volumes:
   #     - mongo-data:/data/db
   #   networks:
@@ -50,8 +50,8 @@ services:
   #     context: ./ResuMeta_WebScraper
   #     dockerfile: Dockerfile
   #   environment:
-  #     - MONGO_USER=${MONGO_USER}
-  #     - MONGO_PASS=${MONGO_PASS}
+  #     - MONGO_USER=${MONGO_USER?Set MONGO_USER in .env}
+  #     - MONGO_PASS=${MONGO_PASS?Set MONGO_PASS in .env}
   #   command: ["sh", "-c", "python app.py mongodb://$MONGO_USER:$MONGO_PASS@mongodb:27017"]
   #   networks:
   #     - app_network

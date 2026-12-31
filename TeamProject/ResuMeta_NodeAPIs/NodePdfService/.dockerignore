@@ -1,7 +1,11 @@
+.env*
+**/.env*
+.git
 node_modules
 .next
-.env
-.env*
-Dockerfile
-docker-compose.yml
+bin
+obj
+*.pem
+*.pfx
 *.log
+docker-compose.yml
